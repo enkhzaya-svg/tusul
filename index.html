@@ -582,8 +582,10 @@
                     count++;
 
                     tbody.innerHTML += `
-                        <tr class="border-b border-gray-200 hover:bg-blue-50/30 transition-colors">
-                            <td class="p-4 text-center text-gray-500 font-bold">${index + 1}</td>
+                        <tr class="border-b border-gray-200 hover:bg-blue-50/30 transition-colors cursor-move" draggable="true" data-id="${item.id}" title="Чирж дарааллыг өөрчлөх">
+                            <td class="p-4 text-center text-gray-500 font-bold">
+                                <i class="fas fa-grip-lines text-gray-300 mr-2"></i>${index + 1}
+                            </td>
                             <td class="p-4 font-bold text-gray-800 text-lg">${item.program}</td>
                             <td class="p-4 text-sm font-semibold text-gray-600">${item.vendor}</td>
                             <td class="p-4 text-center font-bold text-primary">${item.hours} цаг</td>
@@ -608,11 +610,77 @@
             }, 300);
         }
 
+        // --- Drag and Drop Logic ---
+        let draggedRow = null;
+
+        function initDragAndDrop() {
+            const tbody = document.getElementById('final-tbody');
+
+            tbody.addEventListener('dragstart', (e) => {
+                const tr = e.target.closest('tr');
+                if (tr && tr.hasAttribute('data-id')) {
+                    draggedRow = tr;
+                    tr.classList.add('opacity-40', 'bg-blue-100');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', tr.getAttribute('data-id'));
+                }
+            });
+
+            tbody.addEventListener('dragover', (e) => {
+                e.preventDefault(); 
+                e.dataTransfer.dropEffect = 'move';
+                const targetRow = e.target.closest('tr');
+                if (targetRow && targetRow !== draggedRow && targetRow.parentNode === tbody && targetRow.hasAttribute('data-id')) {
+                    const rect = targetRow.getBoundingClientRect();
+                    const next = (e.clientY - rect.top) / (rect.bottom - rect.top) > 0.5;
+                    tbody.insertBefore(draggedRow, next ? targetRow.nextSibling : targetRow);
+                }
+            });
+
+            tbody.addEventListener('dragend', (e) => {
+                const tr = e.target.closest('tr');
+                if (tr) {
+                    tr.classList.remove('opacity-40', 'bg-blue-100');
+                }
+                if (draggedRow) {
+                    updateOrderAfterDrop();
+                    draggedRow = null;
+                }
+            });
+        }
+
+        function updateOrderAfterDrop() {
+            const tbody = document.getElementById('final-tbody');
+            const rows = tbody.querySelectorAll('tr[data-id]');
+            const newOrderIds = Array.from(rows).map(row => Number(row.getAttribute('data-id')));
+
+            let newModulesData = [];
+            
+            // 1. Шинэ дарааллаар сонгогдсон өгөгдлүүдийг жагсаах
+            newOrderIds.forEach(id => {
+                const module = modulesData.find(m => m.id === id);
+                if (module) newModulesData.push(module);
+            });
+            
+            // 2. Сонгогдоогүй үлдсэн өгөгдлүүдийг ард нь нэмэх
+            modulesData.forEach(module => {
+                if (!newOrderIds.includes(module.id)) {
+                    newModulesData.push(module);
+                }
+            });
+
+            // Үндсэн датаг шинэчилж, хүснэгтийг дахин зурах
+            modulesData = newModulesData;
+            
+            renderFinalProgram();
+            renderBuilder();
+        }
+
         // --- Initialization ---
         window.onload = () => {
             renderKnowledgeBase();
             renderBuilder();
-            // Optional: trigger builder render once to calculate defaults
+            initDragAndDrop();
         };
 
     </script>
