@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCCS LLC - Зөвлөх үйлчилгээний төсөл</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e3a8a',
+                        secondary: '#047857',
+                        accent: '#f59e0b'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        
+        /* Custom Inputs for Builder */
+        .editable-input {
+            width: 100%;
+            background-color: transparent;
+            border: 1px solid transparent;
+            border-bottom: 1px dashed #cbd5e1;
+            padding: 0.25rem;
+            transition: all 0.2s;
+            border-radius: 0.25rem;
+        }
+        .editable-input:focus {
+            outline: none;
+            background-color: #f8fafc;
+            border: 1px solid #93c5fd;
+            border-bottom: 1px solid #2563eb;
+        }
+
+        /* Checkbox styling */
+        .custom-checkbox {
+            appearance: none;
+            background-color: #fff;
+            margin: 0;
+            font: inherit;
+            color: currentColor;
+            width: 1.5em;
+            height: 1.5em;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.25em;
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .custom-checkbox::before {
+            content: "";
+            width: 0.8em;
+            height: 0.8em;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em white;
+            background-color: transform;
+            transform-origin: center;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+        .custom-checkbox:checked { background-color: #1e3a8a; border-color: #1e3a8a; }
+        .custom-checkbox:checked::before { transform: scale(1); }
+
+        /* Print Settings for PDF Generation */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black; }
+            .glass-card { box-shadow: none !important; border: 1px solid #e5e7eb !important; transform: none !important; }
+            header { background-color: white !important; color: black !important; padding-bottom: 1rem !important; border-bottom: 2px solid #1e3a8a; }
+            header h1 { color: #1e3a8a !important; }
+            header p, header div { color: #374151 !important; border-color: #e5e7eb !important; background: transparent !important; }
+            header i { color: #1e3a8a !important; }
+            main { margin-top: 0 !important; padding-top: 1rem; }
+            .bg-blue-50 { background-color: transparent !important; border: 1px solid #e5e7eb !important; }
+            .bg-primary { background-color: #f3f4f6 !important; color: black !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            
+            /* Ensure only active tab prints */
+            .tab-content { display: none; }
+            .tab-content.active { display: block !important; }
+        }
+    </style>
+</head>
+
+<body class="text-gray-800">
+    <div class="min-h-screen pb-12">
+        
+        <!-- Header -->
+        <header class="bg-primary text-white pt-12 pb-24 px-6 relative overflow-hidden print:pb-8 print:pt-6">
+            <div class="absolute top-0 right-0 opacity-10 no-print">
+                <i class="fas fa-layer-group text-9xl transform translate-x-1/4 -translate-y-1/4"></i>
+            </div>
+            <div class="max-w-7xl mx-auto relative z-10">
+                <div class="flex flex-col md:flex-row justify-between items-start gap-4">
+                    <div>
+                        <h1 class="text-3xl md:text-5xl font-extrabold mb-3 tracking-tight">NCCS ХХК - Цогц Зөвлөх Үйлчилгээний Төсөл</h1>
+                        <p class="text-lg md:text-xl text-blue-100 max-w-3xl font-light leading-relaxed">Байгууллагын бүтэц, засаглал, менежментийн тогтолцоог сайжруулах болон дижитал шилжилтэд бэлтгэх нэгдсэн санал.</p>
+                    </div>
+                    <button onclick="downloadPDF()" class="no-print bg-white text-primary hover:bg-gray-100 px-6 py-3 rounded-xl transition-all flex items-center gap-2 font-bold shadow-lg shrink-0 group">
+                        <i class="fas fa-file-pdf group-hover:text-red-500 transition-colors"></i> PDF Татаж авах
+                    </button>
+                </div>
+                
+                <div class="mt-6 flex flex-wrap gap-3 text-sm md:text-base font-medium">
+                    <div class="bg-black/20 px-4 py-2 rounded-lg flex items-center border border-white/10 print:border-gray-300">
+                        <i class="fas fa-calendar-alt text-blue-300 mr-2 print:text-primary"></i> Зарцуулах хугацаа: 1-3 сар
+                    </div>
+                    <div class="bg-black/20 px-4 py-2 rounded-lg flex items-center border border-white/10 print:border-gray-300">
+                        <i class="fas fa-users text-blue-300 mr-2 print:text-primary"></i> Төслийн баг: Баярцэнгэл, Энхзаяа
+                    </div>
+                    <div class="bg-black/20 px-4 py-2 rounded-lg flex items-center border border-white/10 print:border-gray-300">
+                        <i class="fas fa-clock text-blue-300 mr-2 print:text-primary"></i> Огноо: <span id="current-date"></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tabs Navigation -->
+        <div class="max-w-7xl mx-auto px-6 -mt-10 relative z-20 no-print">
+            <div class="bg-white rounded-2xl shadow-xl flex flex-col md:flex-row overflow-hidden border border-gray-100 p-1 gap-1">
+                <button onclick="switchTab('needs')" id="btn-needs" class="tab-btn flex-1 py-4 px-2 font-bold text-center rounded-xl transition-all duration-200 bg-blue-50 text-primary shadow-sm text-sm md:text-base">
+                    <i class="fas fa-search mr-2"></i> 1. Хэрэгцээ
+                </button>
+                <button onclick="switchTab('kb')" id="btn-kb" class="tab-btn flex-1 py-4 px-2 font-bold text-center rounded-xl transition-all duration-200 text-gray-500 hover:bg-gray-50 text-sm md:text-base">
+                    <i class="fas fa-book mr-2"></i> 2. Мэдээллийн сан
+                </button>
+                <button onclick="switchTab('builder')" id="btn-builder" class="tab-btn flex-1 py-4 px-2 font-bold text-center rounded-xl transition-all duration-200 text-gray-500 hover:bg-gray-50 text-sm md:text-base">
+                    <i class="fas fa-tools mr-2"></i> 3. Хөтөлбөр боловсруулах
+                </button>
+                <button onclick="switchTab('final')" id="btn-final" class="tab-btn flex-1 py-4 px-2 font-bold text-center rounded-xl transition-all duration-200 text-gray-500 hover:bg-gray-50 text-sm md:text-base border border-dashed border-gray-300">
+                    <i class="fas fa-file-contract mr-2 text-green-600"></i> 4. Миний Хөтөлбөр
+                </button>
+            </div>
+        </div>
+
+        <main class="max-w-7xl mx-auto px-6 mt-12">
+            
+            <!-- TAB 1: НЭГДСЭН ХЭРЭГЦЭЭ -->
+            <div id="content-needs" class="tab-content active animate-fade-in">
+                <h2 class="text-3xl font-extrabold text-gray-800 mb-6 border-b pb-4">NCCS ХХК-ийн Хэрэгцээний шинжилгээ</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="glass-card p-6 rounded-2xl border-l-4 border-primary">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center shrink-0"><i class="fas fa-building text-xl text-primary"></i></div>
+                            <h3 class="text-xl font-bold text-primary">Засаглал & Бүтэц</h3>
+                        </div>
+                        <p class="text-gray-600 text-sm leading-relaxed">Байгууллагын үйл ажиллагаа өргөжин тэлж, ажилтнуудын тоо нэмэгдэж байгаатай холбоотойгоор байгууллагын бүтэц, засаглалын тогтолцоог үнэлэх, сайжруулах хэрэгцээ.</p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl border-l-4 border-secondary">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-green-100 w-12 h-12 rounded-full flex items-center justify-center shrink-0"><i class="fas fa-cogs text-xl text-secondary"></i></div>
+                            <h3 class="text-xl font-bold text-secondary">Процесс & Ажлын урсгал</h3>
+                        </div>
+                        <p class="text-gray-600 text-sm leading-relaxed">Дотоод үйл ажиллагааны процесс, ажлын урсгалыг оновчтой болгох. Мэдээллийн урсгал, дотоод харилцаа холбоо болон баримт бичгийн менежментийг сайжруулах.</p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl border-l-4 border-accent">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-yellow-100 w-12 h-12 rounded-full flex items-center justify-center shrink-0"><i class="fas fa-users text-xl text-accent"></i></div>
+                            <h3 class="text-xl font-bold text-accent">Хүний нөөц & Удирдлага</h3>
+                        </div>
+                        <p class="text-gray-600 text-sm leading-relaxed">Ажлын байрны үүрэг, хариуцлага, тайлагналын тогтолцоог тодорхой болгох. Хүний нөөц болон удирдлагын чадавхыг бэхжүүлэх.</p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl border-l-4 border-purple-500">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-purple-100 w-12 h-12 rounded-full flex items-center justify-center shrink-0"><i class="fas fa-rocket text-xl text-purple-600"></i></div>
+                            <h3 class="text-xl font-bold text-purple-600">Стратеги хөгжил</h3>
+                        </div>
+                        <p class="text-gray-600 text-sm leading-relaxed">Байгууллагын цаашдын өсөлтөд нийцсэн менежментийн тогтолцоог хөгжүүлэх. Дижитал шилжилт болон AI хэрэглээнд бэлтгэх.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: МЭДЭЭЛЛИЙН САН -->
+            <div id="content-kb" class="tab-content hidden animate-fade-in">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-6 border-b pb-4">
+                    <div>
+                        <h2 class="text-3xl font-extrabold text-gray-800 mb-2">Нэгдсэн Мэдээллийн Сан</h2>
+                        <p class="text-gray-600">Хамтрагч байгууллагуудын албан ёсны сургалт, хөтөлбөрүүдийн жагсаалт (TUSS, ЗСДС, Сийд Аппроуч, Socratus, GoLab).</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="kb-container">
+                    <!-- Knowledge base cards rendered via JS -->
+                </div>
+            </div>
+
+            <!-- TAB 3: ХӨТӨЛБӨР БОЛОВСРУУЛАХ -->
+            <div id="content-builder" class="tab-content hidden animate-fade-in no-print">
+                <div class="mb-6 border-b pb-4 flex justify-between items-end">
+                    <div>
+                        <h2 class="text-3xl font-extrabold text-gray-800 mb-2">Хөтөлбөр боловсруулах</h2>
+                        <p class="text-gray-600">Доорх жагсаалтаас сургалтыг сонгох эсвэл мэдээллийг (Хариуцагч, Нэр, Цаг, Үнэлгээ) шууд дарж гараар засварлана уу.</p>
+                    </div>
+                </div>
+
+                <!-- Add Custom Module Form -->
+                <div class="bg-white p-5 rounded-xl border border-blue-200 shadow-md mb-6 flex flex-wrap items-end gap-4 relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+                    <div class="flex-1 min-w-[200px]">
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Шинэ сургалтын нэр</label>
+                        <input type="text" id="new-program" placeholder="Жнь: Манлайллын хөтөлбөр" class="w-full border border-gray-300 rounded-lg p-2.5 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all">
+                    </div>
+                    <div class="w-40">
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Хариуцагч</label>
+                        <input type="text" id="new-vendor" placeholder="Жнь: TUSS" class="w-full border border-gray-300 rounded-lg p-2.5 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all">
+                    </div>
+                    <div class="w-24">
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Цаг</label>
+                        <input type="number" id="new-hours" placeholder="10" class="w-full border border-gray-300 rounded-lg p-2.5 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all">
+                    </div>
+                    <div class="w-32">
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">1ц үнэ (₮)</label>
+                        <input type="number" id="new-rate" placeholder="50000" class="w-full border border-gray-300 rounded-lg p-2.5 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all">
+                    </div>
+                    <button onclick="addCustomModule()" class="bg-primary hover:bg-blue-800 text-white font-bold py-2.5 px-6 rounded-lg transition-colors flex items-center shadow-md">
+                        <i class="fas fa-plus mr-2"></i> Нэмэх
+                    </button>
+                </div>
+
+                <!-- Editable Table -->
+                <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse whitespace-nowrap min-w-[900px]">
+                            <thead>
+                                <tr class="bg-gray-800 text-white text-sm">
+                                    <th class="p-4 text-center w-12 rounded-tl-xl">Сонгох</th>
+                                    <th class="p-4 w-48">Хариуцагч (Vendor)</th>
+                                    <th class="p-4 w-1/3">Сургалт / Хөтөлбөрийн нэр</th>
+                                    <th class="p-4 w-24 text-center">Цаг</th>
+                                    <th class="p-4 w-32 text-right">1ц үнэлгээ (₮)</th>
+                                    <th class="p-4 text-right rounded-tr-xl">Нийт дүн (₮)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="builder-tbody">
+                                <!-- Builder rows rendered via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="bg-gray-50 p-6 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div class="text-gray-600 font-medium">Сонгогдсон нийт сургалт: <span id="builder-selected-count" class="font-bold text-gray-800 bg-white px-3 py-1 rounded-md border border-gray-200">0</span></div>
+                        <div class="flex flex-wrap gap-6 items-center">
+                            <div class="text-gray-600 font-medium">Нийт цаг: <span id="builder-total-hours" class="text-xl font-bold text-gray-800 ml-2">0</span></div>
+                            <div class="text-gray-600 font-medium text-lg">Нийт төсөв: <span id="builder-total-budget" class="text-2xl font-black text-primary ml-2 bg-blue-50 px-4 py-1 rounded-lg border border-blue-100">0 ₮</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: МИНИЙ ХӨТӨЛБӨР (FINAL REPORT) -->
+            <div id="content-final" class="tab-content hidden animate-fade-in">
+                
+                <div class="bg-white rounded-2xl shadow-md border border-gray-200 p-8 md:p-12 mb-8 relative">
+                    
+                    <!-- Report Header -->
+                    <div class="border-b-2 border-primary pb-6 mb-8 flex flex-col md:flex-row justify-between items-end gap-4">
+                        <div>
+                            <div class="flex items-center gap-3 mb-2">
+                                <i class="fas fa-file-contract text-3xl text-primary"></i>
+                                <h2 class="text-3xl md:text-4xl font-black text-gray-800 uppercase tracking-tight">Хөтөлбөрийн Төсөл</h2>
+                            </div>
+                            <p class="text-gray-500 font-medium text-lg">NCCS ХХК-ийн менежментийн тогтолцоог сайжруулах нэгдсэн хөтөлбөр</p>
+                        </div>
+                        <div class="text-left md:text-right text-sm text-gray-600 bg-gray-50 p-4 rounded-lg border border-gray-100">
+                            <p class="mb-1"><strong>Огноо:</strong> <span class="report-date"></span></p>
+                            <p class="mb-1"><strong>Боловсруулсан:</strong> Баярцэнгэл, Энхзаяа</p>
+                            <p><strong>Зориулалт:</strong> NCCS Удирдлага</p>
+                        </div>
+                    </div>
+
+                    <!-- Intro Text -->
+                    <div class="mb-8 text-gray-700 leading-relaxed text-sm md:text-base border-l-4 border-gray-300 pl-4 bg-gray-50 p-4 rounded-r-lg">
+                        <p>Тус хөтөлбөр нь компанийн дотоод процесс, засаглал, мэдээллийн урсгалыг сайжруулах зорилготой бөгөөд сонгогдсон нийт сургалт, зөвлөх үйлчилгээний нэгтгэлийг доор харуулав. Энэхүү төсөв болон хугацаа нь үйлчилгээ үзүүлэгч талуудтай гэрээ байгуулах үед албажих болно.</p>
+                    </div>
+
+                    <!-- Final Table -->
+                    <div class="overflow-x-auto mb-8">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-800 text-sm uppercase tracking-wider border-y-2 border-gray-300">
+                                    <th class="p-3 w-12 text-center font-bold">№</th>
+                                    <th class="p-3 font-bold">Сургалт / Үйлчилгээний нэр</th>
+                                    <th class="p-3 font-bold">Хариуцагч</th>
+                                    <th class="p-3 text-center font-bold">Хугацаа (цаг)</th>
+                                    <th class="p-3 text-right font-bold">Зардал (₮)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="final-tbody">
+                                <!-- Selected rows rendered via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Totals Block -->
+                    <div class="flex justify-end mb-12">
+                        <div class="w-full md:w-2/3 lg:w-1/2 bg-blue-50/50 rounded-xl p-6 border border-blue-200">
+                            <div class="flex justify-between items-center mb-3 border-b border-blue-100 pb-2">
+                                <span class="text-gray-600 font-semibold uppercase text-sm tracking-wide">Нийт зарцуулах хугацаа:</span>
+                                <span class="text-xl font-bold text-gray-800" id="final-hours">0 цаг</span>
+                            </div>
+                            <div class="flex justify-between items-center mb-4 border-b border-blue-100 pb-2">
+                                <span class="text-gray-600 font-semibold uppercase text-sm tracking-wide">Сонгогдсон хөтөлбөрийн тоо:</span>
+                                <span class="text-lg font-bold text-gray-800" id="final-count">0</span>
+                            </div>
+                            <div class="flex justify-between items-end mt-2">
+                                <span class="text-gray-800 font-black text-xl uppercase tracking-wider">Нийт Төсөв:</span>
+                                <span class="text-3xl md:text-4xl font-black text-primary" id="final-budget">0 ₮</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Signatures -->
+                    <div class="mt-16 grid grid-cols-2 gap-8 text-center text-sm print:mt-24">
+                        <div>
+                            <div class="w-48 h-px bg-gray-400 mx-auto mb-3"></div>
+                            <p class="font-bold text-gray-800 uppercase tracking-wider mb-1">Төсөл боловсруулсан</p>
+                            <p class="text-gray-500">Төслийн баг</p>
+                        </div>
+                        <div>
+                            <div class="w-48 h-px bg-gray-400 mx-auto mb-3"></div>
+                            <p class="font-bold text-gray-800 uppercase tracking-wider mb-1">Батласан</p>
+                            <p class="text-gray-500">NCCS ХХК-ийн Удирдлага</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Set dates
+        const today = new Date().toLocaleDateString('mn-MN');
+        document.getElementById('current-date').innerText = today;
+        document.querySelectorAll('.report-date').forEach(el => el.innerText = today);
+
+        // Core Detailed Data State based on provided files
+        let modulesData = [
+            // Seed Approach
+            { id: 1, selected: false, vendor: "Сийд Аппроуч ХХК", program: "Процессын сургалт (Анхан, Ахисан)", hours: 10, hourlyRate: 38800, desc: "ВРМ стандарт, процесс зураглал, үнэ цэн, цаг хугацаа, зардлын болон үр ашгийн анализ." },
+            { id: 2, selected: true, vendor: "Сийд Аппроуч ХХК", program: "1 сарын зөвлөх хөтөлбөр", hours: 20, hourlyRate: 44950, desc: "Онол + бодит процесс дээр ажиллах. Байгууллагын процесс сан үүсгэх, сайжруулах." },
+            { id: 3, selected: false, vendor: "Сийд Аппроуч ХХК", program: "Чанарын инженер аутсорсинг", hours: 40, hourlyRate: 22475, desc: "Процесс зураглал, RACI, ажлын урсгалын шинжилгээ болон KPI dashboard гаргах (1 сарын төлбөр)." },
+
+            // ZSDS / TUSS
+            { id: 4, selected: true, vendor: "ЗСДС ТББ", program: "Байгууллагын засаглал (ISO 37000)", hours: 4, hourlyRate: 700000, desc: "Байгууллагын засаглалыг ISO стандарт, системийн шийдэл болон дижиталжуулалт хосолсон аргаар бэхжүүлэх." },
+            { id: 5, selected: true, vendor: "ЗСДС ТББ", program: "Ажлын гүйцэтгэл, ур чадвар үнэлгээ", hours: 6, hourlyRate: 500000, desc: "Ажлын гүйцэтгэл, ажилтны ур чадварыг үнэлэх, сайжруулах үйл ажиллагааг системийн шийдлээр дэмжих (70/20/10)." },
+            { id: 6, selected: false, vendor: "ЗСДС ТББ", program: "Дүрэм журмын уялдаа холбоо", hours: 6, hourlyRate: 500000, desc: "Байгууллагын үйл ажиллагааны дүрэм, журмуудын хоорондын уялдаа холбоог үнэлэх, сайжруулах." },
+            { id: 7, selected: false, vendor: "ЗСДС ТББ", program: "Цэгцтэй сэтгэх арга", hours: 12.5, hourlyRate: 20000, desc: "Хувь хүн, залуучуудын танин мэдэх чадварыг дэмжиж цэгцтэй сэтгэх суурь арга, шийдлүүдийг олгох." },
+            { id: 8, selected: false, vendor: "ЗСДС ТББ", program: "Манлайллын үйл ажиллагаа", hours: 8, hourlyRate: 412500, desc: "21-р зууны манлайлагч нарын үзэл баримтлал, манлайллын үйл ажиллагааг системийн шийдлээр дэмжих." },
+            { id: 9, selected: false, vendor: "ЗСДС ТББ", program: "Дижитал шилжилт ба бэлтгэл", hours: 6, hourlyRate: 500000, desc: "Дижитал шилжилт ба бэлтгэлийг хангах системийн шийдлүүд болон бэлэн байдлын үнэлгээ." },
+            
+            // Go Lab
+            { id: 10, selected: true, vendor: "Go Lab LLC", program: "Байгууллагын Хиймэл оюуны сургалт", hours: 8, hourlyRate: 187500, desc: "Google Workspace интеграци, AI Agent-ууд, NotebookLM болон автоматжуулалт хөгжүүлэх." },
+
+            // TUSS / Business Level UP
+            { id: 11, selected: false, vendor: "TUSS & Seed", program: "Business Level Up хөтөлбөр", hours: 28, hourlyRate: 89285, desc: "Дараагийн түвшний лидер бэлтгэх. Зорилгоо том-оор харах, Комплайнс, Журмаа системжүүлэх вакум сургалт." },
+
+            // Socratus
+            { id: 12, selected: false, vendor: "Socratus Studio", program: "ЖДБ Чадавхжуулах 1 сарын хөтөлбөр", hours: 16, hourlyRate: 62500, desc: "Суурь сэтгэлгээ, Зах зээл, Бүтээгдэхүүн хөгжүүлэлт, Өсөлтийн стратеги." },
+            { id: 13, selected: false, vendor: "Socratus Studio", program: "3 сарын хурдасгуур хөтөлбөр", hours: 48, hourlyRate: 62500, desc: "Системийн инженерчлэлд суурилсан Стратегийн суурь 5 тогтолцоо бүрдүүлэх (Зорилго, Үүрэг, Хэмжүүр...)" }
+        ];
+
+        let customIdCounter = 100;
+
+        // Formatter
+        function formatMoney(num) {
+            return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " ₮";
+        }
+
+        // --- Tab Logic ---
+        function switchTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active', 'animate-fade-in');
+                el.classList.add('hidden');
+            });
+            
+            // Show target
+            const target = document.getElementById('content-' + tabId);
+            target.classList.remove('hidden');
+            void target.offsetWidth; // reflow
+            target.classList.add('active', 'animate-fade-in');
+
+            // Reset button styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn flex-1 py-4 px-2 font-bold text-center rounded-xl transition-all duration-200 text-gray-500 hover:bg-gray-50 text-sm md:text-base";
+            });
+            
+            // Active button style
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if(tabId === 'final') {
+                activeBtn.className = "tab-btn flex-1 py-4 px-2 font-bold text-center rounded-xl transition-all duration-200 bg-green-50 text-green-700 shadow-sm text-sm md:text-base border border-green-200";
+                renderFinalProgram(); // Refresh final report on open
+            } else {
+                activeBtn.className = "tab-btn flex-1 py-4 px-2 font-bold text-center rounded-xl transition-all duration-200 bg-blue-50 text-primary shadow-sm text-sm md:text-base";
+            }
+        }
+
+        // --- Render Knowledge Base ---
+        function renderKnowledgeBase() {
+            const container = document.getElementById('kb-container');
+            container.innerHTML = '';
+            
+            modulesData.forEach(item => {
+                // Determine badge color based on vendor
+                let vendorColor = 'bg-gray-100 text-gray-800';
+                if(item.vendor.includes('Сийд')) vendorColor = 'bg-green-100 text-green-800 border-green-200';
+                else if(item.vendor.includes('ЗСДС') || item.vendor.includes('TUSS')) vendorColor = 'bg-blue-100 text-blue-800 border-blue-200';
+                else if(item.vendor.includes('Go Lab')) vendorColor = 'bg-purple-100 text-purple-800 border-purple-200';
+                else if(item.vendor.includes('Socratus')) vendorColor = 'bg-yellow-100 text-yellow-800 border-yellow-200';
+
+                container.innerHTML += `
+                    <div class="glass-card p-6 rounded-2xl flex flex-col justify-between hover:shadow-xl transition-shadow border border-gray-100">
+                        <div>
+                            <div class="inline-block border px-2 py-1 rounded text-xs font-black uppercase tracking-wider mb-3 ${vendorColor}">${item.vendor}</div>
+                            <h3 class="font-extrabold text-gray-800 text-lg mb-3 leading-snug">${item.program}</h3>
+                            <p class="text-sm text-gray-600 mb-5 leading-relaxed">${item.desc}</p>
+                        </div>
+                        <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-200 flex justify-between items-center mt-auto">
+                            <span class="text-sm font-bold text-gray-700"><i class="far fa-clock mr-1 text-gray-400"></i> ${item.hours} цаг</span>
+                            <span class="text-sm font-black text-primary">${formatMoney(item.hourlyRate)} <span class="text-xs text-gray-400 font-normal">/цаг</span></span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // --- Render Builder Table ---
+        function renderBuilder() {
+            const tbody = document.getElementById('builder-tbody');
+            tbody.innerHTML = '';
+            
+            let tHours = 0;
+            let tBudget = 0;
+            let count = 0;
+
+            modulesData.forEach((item) => {
+                const rowTotal = item.hours * item.hourlyRate;
+                if (item.selected) {
+                    tHours += Number(item.hours);
+                    tBudget += rowTotal;
+                    count++;
+                }
+
+                tbody.innerHTML += `
+                    <tr class="border-b border-gray-100 transition-colors ${item.selected ? 'bg-blue-50/40' : 'hover:bg-gray-50'}">
+                        <td class="p-3 text-center border-l-4 ${item.selected ? 'border-primary' : 'border-transparent'}">
+                            <input type="checkbox" class="custom-checkbox mx-auto" ${item.selected ? 'checked' : ''} onchange="toggleSelection(${item.id})" />
+                        </td>
+                        <td class="p-3">
+                            <input type="text" class="editable-input text-sm font-bold text-gray-700" value="${item.vendor}" onchange="updateData(${item.id}, 'vendor', this.value)" title="Хариуцагчийг засах">
+                        </td>
+                        <td class="p-3">
+                            <input type="text" class="editable-input text-sm text-gray-900 font-bold" value="${item.program}" onchange="updateData(${item.id}, 'program', this.value)" title="Хөтөлбөрийн нэрийг засах">
+                        </td>
+                        <td class="p-3">
+                            <input type="number" class="editable-input text-sm text-center font-bold text-primary" value="${item.hours}" onchange="updateData(${item.id}, 'hours', this.value)" min="1" title="Цагийг засах">
+                        </td>
+                        <td class="p-3">
+                            <input type="number" class="editable-input text-sm text-right font-bold text-gray-600" value="${item.hourlyRate}" onchange="updateData(${item.id}, 'hourlyRate', this.value)" min="0" title="1 цагийн үнэлгээг засах">
+                        </td>
+                        <td class="p-3 text-right font-black ${item.selected ? 'text-gray-900' : 'text-gray-400'}">
+                            ${formatMoney(rowTotal)}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Update Summary Footers
+            document.getElementById('builder-selected-count').innerText = count;
+            document.getElementById('builder-total-hours').innerText = tHours;
+            document.getElementById('builder-total-budget').innerText = formatMoney(tBudget);
+        }
+
+        // --- Actions ---
+        function toggleSelection(id) {
+            const module = modulesData.find(m => m.id === id);
+            if(module) {
+                module.selected = !module.selected;
+                renderBuilder(); // update UI & totals
+            }
+        }
+
+        function updateData(id, field, value) {
+            const module = modulesData.find(m => m.id === id);
+            if(module) {
+                if(field === 'hours' || field === 'hourlyRate') {
+                    module[field] = Number(value) || 0;
+                } else {
+                    module[field] = value;
+                }
+                renderBuilder();
+            }
+        }
+
+        function addCustomModule() {
+            const progInput = document.getElementById('new-program');
+            const venInput = document.getElementById('new-vendor');
+            const hrInput = document.getElementById('new-hours');
+            const rateInput = document.getElementById('new-rate');
+
+            const program = progInput.value.trim();
+            const vendor = venInput.value.trim() || 'Шинэ байгууллага';
+            const hours = Number(hrInput.value) || 1;
+            const rate = Number(rateInput.value) || 0;
+
+            if(!program) {
+                progInput.classList.add('border-red-500', 'bg-red-50');
+                setTimeout(() => progInput.classList.remove('border-red-500', 'bg-red-50'), 1000);
+                return;
+            }
+
+            modulesData.unshift({ // Add to top
+                id: customIdCounter++,
+                selected: true,
+                vendor: vendor,
+                program: program,
+                hours: hours,
+                hourlyRate: rate,
+                desc: "Гараар нэмсэн тусгай хөтөлбөр."
+            });
+
+            // Clear inputs
+            progInput.value = '';
+            venInput.value = '';
+            hrInput.value = '';
+            rateInput.value = '';
+
+            renderKnowledgeBase(); // show in KB too
+            renderBuilder();
+        }
+
+        // --- Render Final Report ---
+        function renderFinalProgram() {
+            const tbody = document.getElementById('final-tbody');
+            tbody.innerHTML = '';
+            
+            let tHours = 0;
+            let tBudget = 0;
+            let count = 0;
+
+            const selected = modulesData.filter(m => m.selected);
+            
+            if(selected.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-gray-500 italic">Сонгогдсон сургалт байхгүй байна. "3. Хөтөлбөр боловсруулах" цэснээс сонголт хийнэ үү.</td></tr>`;
+            } else {
+                selected.forEach((item, index) => {
+                    const rowTotal = item.hours * item.hourlyRate;
+                    tHours += item.hours;
+                    tBudget += rowTotal;
+                    count++;
+
+                    tbody.innerHTML += `
+                        <tr class="border-b border-gray-200 hover:bg-blue-50/30 transition-colors">
+                            <td class="p-4 text-center text-gray-500 font-bold">${index + 1}</td>
+                            <td class="p-4 font-bold text-gray-800 text-lg">${item.program}</td>
+                            <td class="p-4 text-sm font-semibold text-gray-600">${item.vendor}</td>
+                            <td class="p-4 text-center font-bold text-primary">${item.hours} цаг</td>
+                            <td class="p-4 text-right font-black text-gray-800">${formatMoney(rowTotal)}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            document.getElementById('final-hours').innerText = tHours + " цаг";
+            document.getElementById('final-count').innerText = count;
+            document.getElementById('final-budget').innerText = formatMoney(tBudget);
+        }
+
+        // --- Print/PDF Action ---
+        function downloadPDF() {
+            // Auto switch to final report tab
+            switchTab('final');
+            // Timeout to allow UI transition before printing
+            setTimeout(() => {
+                window.print();
+            }, 300);
+        }
+
+        // --- Initialization ---
+        window.onload = () => {
+            renderKnowledgeBase();
+            renderBuilder();
+            // Optional: trigger builder render once to calculate defaults
+        };
+
+    </script>
+</body>
+</html>
